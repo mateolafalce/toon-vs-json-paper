@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Googlebot-Scholar
+Allow: /
+
+Sitemap: https://mateolafalce.github.io/toon-vs-json-paper/sitemap.xml

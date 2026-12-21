@@ -1,0 +1,716 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[spanish,english]{babel}
+\usepackage[utf8x]{inputenc}
+\usepackage[T1]{fontenc}
+
+\usepackage[most]{tcolorbox}
+\tcbuselibrary{listings}
+
+\tcbset{
+    mycodebox/.style={
+        enhanced,
+        colback=gray!5,  
+        colframe=gray!50,  
+        boxrule=0.5pt,     
+        arc=0mm,           
+        boxsep=1mm,
+        left=1mm, right=1mm, top=1mm, bottom=1mm,
+        listing only,     
+        listing options={  
+            basicstyle=\ttfamily\small,
+            breaklines=true,
+            numbers=none,
+            frame=none,   
+            backgroundcolor={} 
+        }
+    }
+}
+
+\usepackage[a4paper,top=3cm,bottom=2cm,left=3cm,right=3cm,marginparwidth=1.75cm]{geometry}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage[colorinlistoftodos]{todonotes}
+\usepackage[colorlinks=true, allcolors=blue]{hyperref}
+
+\title{
+		\usefont{OT1}{bch}{b}{n}
+		\huge TOON vs. JSON: A Mathematical Evaluation of Byte Efficiency in Structured Data \\
+}
+
+\usepackage{authblk}
+
+\author[1]{Mateo Lafalce}
+
+\affil[1]{\small{UTN-FRLP} \\ \texttt{mateo.lafalce@alu.frlp.utn.edu.ar}}
+
+\date{}
+
+\begin{document}
+\maketitle
+
+\selectlanguage{english}
+\begin{abstract}
+Large Language Models (LLMs) increasingly rely on structured data for inference and function calling; however, standard formats like JSON introduce significant verbosity that inflates token usage and inference costs (Sennrich, 2016). This paper analyzes Token-Oriented Object Notation (TOON), a serialization format designed as a lossless, drop-in alternative to the JSON data model, optimized specifically to minimize tokenization overhead. We present a formal mathematical comparison between TOON and JSON to evaluate whether TOON achieves quantifiable efficiency gains by eliminating structural redundancy. The findings demonstrate that TOON objectively reduces the byte-size of structured data, thereby decreasing the token count processed by LLMs and improving the economic efficiency of AI systems, with the exception of the 'array of arrays' structure.
+\end{abstract} 
+
+\section{Introduction}
+The efficiency of data serialization has become a critical factor in computational costs for AI systems. While JSON (Bray, 2017) remains the industry standard, its syntax introduces significant verbosity such as mandatory quotes and closure brackets that unnecessarily inflates token usage and inference expenses.
+
+This paper presents a formal analysis of TOON (TOON Format, n.d.), compared to JSON (Ecma, 2017). Through a mathematical comparison defining recursive byte-length functions for both formats $L_{toon}$ and $L_{json}$, we demonstrate that TOON achieves a strictly positive efficiency delta $\Delta > 0$ by eliminating structural redundancy. Ultimately, this study establishes that TOON objectively reduces the byte-size of structured data, thereby decreasing the token count processed by LLMs and improving the economic efficiency of AI systems.
+
+To rigorously validate this hypothesis, this work is structured as follows: First, we establish a formal mathematical notation to define the byte-length cost for primitive types, objects, and arrays under both standards. Second, we derive specific efficiency equations $\Delta$ for distinct data structures, ranging from Simple and Nested Objects to optimized formats like Tabular Arrays. Finally, we apply these theoretical models to concrete examples from the official documentation to quantify the exact byte reduction, demonstrating the direct correlation between TOON's syntax optimizations and token savings.
+
+
+\section{Formalizing the JSON Standard}
+
+Let $\omega$ be a primitive value such that $\omega \in \{ \text{string, number, boolean, null} \}$.
+
+Let $\mathcal{O}$ be an object composed of a set of $n$ key-value pairs:
+\[
+\mathcal{O} = \{ (k_1, v_1), (k_2, v_2), \dots, (k_n, v_n) \}
+\]
+
+Let $\mathcal{A}$ be an array composed of a set of $n$ key-value pairs:
+\[
+\mathcal{A} = \{ (k_1, v_1), (k_2, v_2), \dots, (k_n, v_n) \}
+\]
+
+Where:
+\begin{itemize}
+    \item $k_i$ is a key (string).
+    \item $v_i$ can be a primitive value $\omega$, an object $\mathcal{O}$, or an array $\mathcal{A}$.
+\end{itemize}
+
+Therefore:
+\[
+v_i \in \{ \omega, \mathcal{O}, \mathcal{A} \}
+\]
+
+Let $\mathcal{S}$ be the set of valid Unicode strings. For any string $x \in \mathcal{S}$, we denote $|x|_{\text{utf8}}$ as the byte-length of $x$ under UTF-8 encoding (Yergeau, 2003).
+
+If $x$ contains only ASCII characters:
+\[
+|x|_{\text{utf8}} = |x|_{\text{char}}
+\]
+
+However, if $x$ contains non-ASCII characters (accents, emojis, etc.):
+\[
+|x|_{\text{utf8}} \ge |x|_{\text{char}}
+\]
+
+We define a generic size function for the JSON standard as follows. For a flat object of $n$ keys:
+\begin{equation*}
+    \resizebox{\linewidth}{!}{$ 
+    L_{json}(\mathcal{O}) = \underbrace{2}_{\text{\{\}}} + \sum_{i=1}^{n} (L_{str}(k_i) + \underbrace{1}_{:} + L_{json}(v_i)) + \underbrace{(n - 1)}_{\text{,}}
+    $} 
+\end{equation*}
+
+Where $L_{str}(k)$ is the length of the key including its mandatory quotes:
+\[
+L_{str}(k) = |k|_{\text{utf8}} + \underbrace{2}_{\text{"}}
+\]
+
+Where $L_{json}(v_i)$ is a recursive function that will have different representations depending on the type of structure passed as a parameter.
+
+When $v_i$ is a primitive data type $\omega$:
+
+\begin{align*}
+    L_{str}(v_i) &= |v_i|_{\text{utf8}} + 2, && \text{when } v_i \text{ is a string} \\
+    L_{num}(v_i) &= |v_i|_{\text{utf8}}, && \text{when } v_i \text{ is a number} \\
+    L_{bool}(v_i) &= |v_i|_{\text{utf8}}, && \text{when } v_i \text{ is a boolean} \\
+    L_{null}(v_i) &= |v_i|_{\text{utf8}}, && \text{when } v_i \text{ is null}
+\end{align*}
+
+When $v_i$ is an object $\mathcal{O}'$:
+
+\begin{equation*}
+    \resizebox{\linewidth}{!}{$
+    L_{json}(\mathcal{O}') = \underbrace{2}_{\text{\{\}}} + \sum_{i=1}^{n} (L_{str}(k_i) + \underbrace{1}_{:} + L_{json}(v_i)) + \underbrace{(n - 1)}_{\text{commas}}
+    $}
+\end{equation*}
+
+When $v_i$ is an array $\mathcal{A}$:
+
+\begin{equation*}
+    \resizebox{\linewidth}{!}{$
+    L_{json}(\mathcal{A}) = \underbrace{2}_{\text{[]}} + \sum_{i=1}^{n} (L_{str}(k_i) + \underbrace{1}_{:} + L_{json}(v_i)) + \underbrace{(n - 1)}_{\text{commas}}
+    $}
+\end{equation*}
+
+\section{Formalizing the TOON Format}
+
+Using the same nomenclature declared for the JSON standard, we can define a generic size function for the TOON standard as follows. For a flat object of $n$ keys:
+
+\begin{equation*}
+    \resizebox{\linewidth}{!}{$
+    L_{toon}(\mathcal{O}) = \sum_{i=1}^{n} (L_{str}(k_i) + \underbrace{1}_{\text{:}} + \underbrace{1}_{\text{space}} + L_{toon}(v_i)) + \underbrace{(n - 1)}_{\texttt{\textbackslash n}}
+    $}
+\end{equation*}
+
+Where $L_{str}(k)$ is the length of the key:
+\[
+    L_{str}(k) = |k|_{\text{utf8}}
+\]
+
+Where $L_{toon}(v_i)$ is a recursive function that, depending on the structure type passed as a parameter, will have different representations.
+
+When $v_i$ is a primitive data type $\omega$:
+
+\begin{align*}
+    L_{str}(v_i) &= |v_i|_{\text{utf8}}, && \parbox{0.45\linewidth}{\small when $v_i$ is a string that looks like neither a number nor a boolean} \\
+    L_{str}(v_i) &= |v_i|_{\text{utf8}} + 2, && \parbox{0.45\linewidth}{\small when $v_i$ is a string that looks like a number or a boolean} \\
+    L_{num}(v_i) &= |v_i|_{\text{utf8}}, && \text{when } v_i \text{ is a number} \\
+    L_{bool}(v_i) &= |v_i|_{\text{utf8}}, && \text{when } v_i \text{ is a boolean} \\
+    L_{null}(v_i) &= |v_i|_{\text{utf8}}, && \text{when } v_i \text{ is null}
+\end{align*}
+
+\section{Definition of Integer Length}
+
+Let $n \in \mathbb{Z}$ be an integer. The number of bytes required to represent $n$ in decimal format is given by:
+
+\begin{equation*}
+    L_{num}(n) = \begin{cases} 
+        1 & \text{if } n = 0 \\
+        \lfloor \log_{10}(|n|) \rfloor + 1 & \text{if } n > 0 
+    \end{cases}
+\end{equation*}
+
+Therefore, when $v_i$ is a simple array $\mathcal{A}$:
+
+\begin{equation*}
+    \resizebox{\linewidth}{!}{$
+    L_{toon}(\mathcal{A}) = L_{str}(k_i) + \underbrace{1}_{\text{[}} + L_{num}(n) + \underbrace{1}_{\text{]}} + \underbrace{1}_{\text{:}} + \sum_{i=1}^{n} (L_{toon}(v_i)) + \underbrace{(n - 1)}_{\text{,}}
+    $}
+\end{equation*}
+
+When $v_i$ is an array of defined objects $\mathcal{A}'$:
+
+\begin{equation*}
+\begin{split}
+L_{toon}(\mathcal{A}') = L_{str}(k_i) + \underbrace{1}_{\text{[}} + L_{num}(n) + \underbrace{1}_{\text{]}} + \underbrace{1}_{\text{\{}} + \\
+\quad + \sum_{i=1}^{k} (L_{toon}(k_{ik})) + \underbrace{(k-1)}_{\text{,}} + \underbrace{1}_{\text{\}}} + \underbrace{1}_{\text{:}} + \\
+\quad + \underbrace{2n}_{\text{space}} + \sum_{i=1}^{n} \sum_{j=1}^{m} (L_{toon}(v_{ij})) + \underbrace{(m-1) n}_{\text{,}} + \underbrace{n}_{\text{newline}}
+\end{split}
+\end{equation*}
+
+\section{Proof}
+
+We analyze the size difference $\Delta$ for different structures between JSON and TOON:
+\[
+\Delta = L_{json}(\Omega) - L_{toon}(\Omega)
+\]
+
+Where $\Omega$ represents the data structure under comparison. If $\Delta > 0$, TOON is more efficient in absolute terms. Consequently, as a corollary, it implies a reduction in token usage proportional to the decrease in bytes required to represent the same information.
+
+\subsection{Simple Objects}
+
+\begin{equation*}
+    \resizebox{\linewidth}{!}{$
+    L_{json}(\mathcal{O}) = \underbrace{2}_{\text{\{\}}} + \sum_{i=1}^{n} (L_{str}(k_i) + \underbrace{1}_{:} + L_{json}(v_i)) + \underbrace{(n - 1)}_{\text{,}}
+    $}
+\end{equation*}
+
+\begin{equation*}
+    \resizebox{\linewidth}{!}{$
+    L_{toon}(\mathcal{O}) = \sum_{i=1}^{n} (L_{str}(k_i) + \underbrace{1}_{\text{:}} + \underbrace{1}_{\text{space}} + L_{toon}(v_i)) + \underbrace{(n - 1)}_{\text{\textbackslash n}}
+    $}
+\end{equation*}
+
+\[
+\Delta_{obj} = 2 + n + \sum_{i=1}^{n}(L_{json}(v_i)) - \sum_{i=1}^{n}(L_{toon}(v_i))
+\]
+
+We can observe that if we use objects containing only string primitives, for every $n$ new attribute in a JSON object, TOON offers a linear improvement as new lines are added:
+
+\[
+f(n) = 2 + 3n
+\]
+
+Therefore, if a JSON containing 1,000,000 objects with their respective key-value pairs were sent to an LLM, using TOON would generate savings of 3,000,002 bytes $\approx$ 2.86 MB.
+
+\subsection{Nested Objects}
+
+\begin{equation*}
+    \resizebox{\linewidth}{!}{$
+    L_{json}(\mathcal{O}) = \underbrace{2}_{\text{\{\}}} + \sum_{i=1}^{n} (L_{str}(k_i) + \underbrace{1}_{:} + L_{json}(v_i)) + \underbrace{(n - 1)}_{\text{,}}
+    $}
+\end{equation*}
+
+\begin{equation*}
+    e(v_i) = \begin{cases} 
+        1 & \text{if } v_i \in \text{str, num, bool, null} \\
+        0 & \text{if } v_i \in \mathcal{O}, \mathcal{A} 
+    \end{cases}
+\end{equation*}
+
+\begin{equation*}
+    \resizebox{\linewidth}{!}{$
+    L_{toon}(\mathcal{O}, d) = -n(e(\mathcal{O})-1) + \sum_{i=1}^{n}(2d + L_{str}(k_i) +1+ 2e(v_i)+ L_{toon}(v_i))
+    $}
+\end{equation*}
+
+\begin{equation*}
+    \Delta_{obj} = L_{json} - L_{toon}
+\end{equation*}
+
+If we utilize a nested object containing only string-type primitives and a d = 1 with one father, for every $n$ new attribute in a JSON object, TOON offers a linear improvement as new lines are added:
+
+\[
+f(n) = 5 + n
+\]
+
+Thus, if a JSON with 1,000,000 objects and their respective key-value pairs were sent to an LLM, using TOON would result in savings of 1,000,005 bytes $\approx$ 0.95 MB. However, it is important to note that TOON becomes less efficient when utilizing elements that imply an increasing $d$
+
+\subsection{Primitive Arrays}
+
+\begin{equation*}
+    \resizebox{\linewidth}{!}{$
+    L_{json}(\mathcal{A}) = \underbrace{2}_{\text{\{\}}} + \underbrace{2}_{\text{[]}} + L_{str}(k_0)+ \underbrace{1}_{:} + \sum_{i=1}^{n} (L_{json}(v_i)) + \underbrace{(n - 1)}_{\text{commas}}
+    $}
+\end{equation*}
+
+\begin{equation*}
+    \resizebox{\linewidth}{!}{$
+    L_{toon}(\mathcal{A}) = L_{str}(k_0) + \underbrace{1}_{\text{[}} + L_{\text{num}}(n) + \underbrace{1}_{\text{]}} + \underbrace{1}_{\text{:}}+ \underbrace{1}_{\text{space}} + \sum_{i=1}^{n} ( L_{toon}(v_i)) + \underbrace{(n - 1)}_{\text{,}}
+    $}
+\end{equation*}
+
+\begin{equation*}
+    \Delta_{arr} = 3 - L_{\text{num}}(n) + \sum_{i=1}^{n}(L_{json}(v_i))  - \sum_{i=1}^{n}(L_{toon}(v_i))
+\end{equation*}
+
+We can observe that if we use an array with only string-type primitives, for every $n$ new attribute in a JSON object, TOON offers a linear improvement as new lines are added:
+
+\[
+f(n) = 2 + 2n - \lfloor \log_{10}(|n|) \rfloor
+\]
+
+Therefore, if a JSON containing 1,000,000 objects with their respective key-value pairs were sent to the LLM, using TOON would result in savings of 1,999,996 bytes $\approx$ 1.91 MB.
+
+\subsection*{Arrays of Arrays}
+
+\begin{equation*}
+\begin{split}
+L_{\text{json}}(\mathcal{A}) &= \underbrace{2}_{\text{\{\}}} + L_{\text{str}}(k_0) + \underbrace{1}_{\text{:}} + \underbrace{2}_{\text{[]}} \\
+&\quad + \sum_{i=1}^{n} \left( \underbrace{2}_{\text{[]}} + \sum_{j=1}^{m} L_{\text{json}}(v_{ij}) \right) \\
+&\quad + \underbrace{(m-1)n}_{\text{,}} + \underbrace{(n-1)}_{\text{,}}
+\end{split}
+\end{equation*}
+
+\begin{equation*}
+L_{\text{toon}}(\mathcal{A}) = L_{\text{str}}(k_0) + \underbrace{2}_{\text{[]}} + L_{\text{num}}(n) + \underbrace{1}_{\text{:}} + L_{\text{toon}}(v_{i})
+\end{equation*}
+
+\begin{equation*}
+\begin{split}
+L_{\text{toon}}(\mathcal{A}) &= \sum_{i=1}^{n} \Bigg( \underbrace{2}_{\text{space}} + \underbrace{1}_{\text{-}} + \underbrace{1}_{\text{space}} + \underbrace{1}_{\text{[}} + L_{\text{num}}(m) \\
+&\quad + \underbrace{1}_{\text{]}} + \underbrace{1}_{\text{:}} + \underbrace{1}_{\text{space}} + \sum_{j=1}^{m} L_{\text{toon}}(v_{ij}) \Bigg) \\
+&\quad + (m-1)n + n
+\end{split}
+\end{equation*}
+
+\begin{equation*}
+\begin{split}
+\Delta_{\text{arrarr}} &= 2 - 6n - \sum_{i=1}^{n}\sum_{j=1}^{m} L_{\text{num}}(m) \\
+&\quad + \sum_{i=1}^{n}\sum_{j=1}^{m} L_{\text{json}}(v_{ij}) - \sum_{i=1}^{n}\sum_{j=1}^{m} L_{\text{toon}}(v_{ij})
+\end{split}
+\end{equation*}
+
+If we use an array of arrays containing only string primitives, for every new attribute $n$, TOON presents a linear loss of the following type:
+
+\[
+f(n) = 2 - 6n - \sum_{i=1}^{n}\sum_{j=1}^{m} (\lfloor \log_{10}(|m|) \rfloor + 1) + 2nm
+\]
+
+Therefore, if a JSON with 1,000,000 objects and $m = 2$ were sent to the LLM, 2,999,998 bytes $\approx$ 2.86 MB would be wasted.
+
+\subsection*{Root Arrays}
+
+\[
+L_{\text{json}}(\mathcal{A}) = \underbrace{2}_{\text{[]}} + \sum_{i=1}^{n} L_{\text{json}}(v_{i}) + \underbrace{(n-1)}_{\text{,}}
+\]
+
+\begin{equation*}
+\begin{split}
+L_{\text{toon}}(\mathcal{A}) = \underbrace{1}_{\text{[}} + L_{\text{num}}(n) + \underbrace{1}_{\text{]}} + \\ \underbrace{1}_{\text{:}} + \underbrace{1}_{\text{space}} + \sum_{i=1}^{n} L_{\text{toon}}(v_{i}) + \underbrace{(n-1)}_{\text{,}}
+\end{split}
+\end{equation*}
+
+\[
+\Delta_{\text{root}} = \sum_{i=1}^{n} L_{\text{json}}(v_{i}) - 2 - L_{\text{num}}(n) - \sum_{i=1}^{n} L_{\text{toon}}(v_{i})
+\]
+
+We can observe that if we use an array with only string primitives, for every new attribute $n$ in a JSON object, TOON offers a linear improvement as new lines are added:
+
+\[
+f(n) = -3 + 2n - \lfloor \log_{10}(|n|) \rfloor
+\]
+
+Therefore, if a JSON containing 1,000,000 objects with their respective key-value pairs were sent to the LLM, using TOON would result in savings of 1,999,991 bytes $\approx$ 1.91 MB.
+
+\subsection*{Strings That Look Like Literals}
+
+
+\noindent Let $L_{\text{pair}}(i)$ be the cost of the $i$-th key-value pair:
+\begin{align*}
+    L_{\text{pair}}^{\text{json}}(i) &= L_{\text{str}}(k_i) + 1 + L_{\text{json}}(v_i) \\
+    L_{\text{pair}}^{\text{toon}}(i) &= L_{\text{str}}(k_i) + 2 + L_{\text{toon}}(v_i)
+\end{align*}
+
+\begin{equation*}
+L_{\text{json}}(\mathcal{O}) = \underbrace{2}_{\text{\{\}}} + \underbrace{(n - 1)}_{\text{,}} + \sum_{i=1}^{n} L_{\text{pair}}^{\text{json}}(i)
+\end{equation*}
+
+\begin{equation*}
+L_{\text{toon}}(\mathcal{O}) = \underbrace{(n - 1)}_{\text{\textbackslash n}} + \sum_{i=1}^{n} L_{\text{pair}}^{\text{toon}}(i)
+\end{equation*}
+
+\[
+\Delta_{\text{strlit}} = 2 + n
+\]
+
+Therefore, if a JSON containing 1,000,000 objects with their respective key-value pairs were sent to the LLM, using TOON would result in savings of 2,000,002 bytes $\approx$ 1.91 MB.
+
+\subsection*{Empty Object}
+
+\[
+L_{\text{json}}(\{\}) = \underbrace{2}_{\text{\{\}}}
+\]
+\[
+L_{\text{toon}}(\{\}) = 0
+\]
+\[
+\Delta_{\text{EmptyObject}} = 2
+\]
+
+\subsection*{Empty Array}
+
+\begin{equation*}
+L_{\text{json}}([]) = \underbrace{2}_{\text{\{\}}} + L_{\text{str}}(k_0) + \underbrace{1}_{:} + \underbrace{2}_{\text{[]}}
+\end{equation*}
+
+\begin{equation*}
+L_{\text{toon}}([]) = L_{\text{str}}(k_0) + \underbrace{2}_{\text{[]}} + \underbrace{1}_{0} + \underbrace{1}_{:}
+\end{equation*}
+
+\[
+\Delta_{\text{EmptyArray}} = 3
+\]
+
+\subsection*{Tabular Arrays}
+
+\begin{equation*}
+L_{\text{json}}(\mathcal{A}) = \underbrace{2}_{\text{\{\}}} + L_{\text{str}}(k_0) + \underbrace{1}_{:} + \underbrace{2}_{\text{[]}} + L_{\text{json}}(v_i)
+\end{equation*}
+
+\begin{equation*}
+\begin{split}
+L_{\text{json}}(\mathcal{A}) &= \sum_{i=1}^{n} \Bigg( \underbrace{2}_{\text{\{\}}} + \sum_{j=1}^{m} (L(k_{ij}) + L(v_{ij}) + \underbrace{1}_{:}) \Bigg) \\
+&\quad + \underbrace{(m-1)n}_{\text{,}} + \underbrace{(n-1)}_{\text{,}}
+\end{split}
+\end{equation*}
+
+\begin{equation*}
+\begin{split}
+L_{\text{toon}}(\mathcal{A}) &= L_{\text{str}}(k_0) + \underbrace{1}_{\text{[}} + L_{\text{num}}(n) + \underbrace{1}_{\text{]}} + \underbrace{1}_{\text{\{}} \\
+&\quad + \sum_{i=1}^{m} L(k_i) + \underbrace{(m-1)}_{\text{,}} + \underbrace{1}_{\text{\}}} + \underbrace{1}_{\text{:}} + L_{\text{toon}}(v_i)
+\end{split}
+\end{equation*}
+
+\begin{equation*}
+\begin{split}
+L_{\text{toon}}(\mathcal{A}) &= \sum_{i=1}^{n} \left( \underbrace{2}_{\text{space}} + \sum_{j=1}^{m} L_{\text{toon}}(v_{ij}) \right) \\
+&\quad + \underbrace{(m-1)n}_{\text{,}} + \underbrace{n}_{\text{newline}}
+\end{split}
+\end{equation*}
+
+\begin{equation*}
+\begin{split}
+\Delta_{\text{tab}} &= 2 + nm - m + \sum_{i=1}^{n}\sum_{j=1}^{m}(L_{\text{json}}(k_{ij}) + L_{\text{json}}(v_{ij})) \\
+&\quad - L_{\text{num}}(n) - \sum_{i=1}^{m}(L_{\text{toon}}(k_i)) \\
+&\quad - \sum_{i=1}^{n} \sum_{j=1}^{m}(L_{\text{toon}}(v_{ij}))
+\end{split}
+\end{equation*}
+
+We can observe that if we use a tabular array with only numeric primitives, for every new attribute $n$ in a JSON object, TOON offers a linear improvement. Assuming $m=2$ and $|k| = 3$:
+
+\[
+f(n) = 1 + nm(3+|k|) - m(1+|k|) - \lfloor \log_{10}(|n|) \rfloor
+\]
+
+Therefore, if a JSON containing 1,000,000 objects with their respective key-value pairs were sent to the LLM, using TOON would result in savings of 11,999,987 bytes $\approx$ 11.44 MB.
+
+\section{Conclusion}
+
+The formal mathematical comparison between TOON and JSON demonstrates that TOON successfully achieves its design goal of minimizing tokenization overhead for LLMs through structural optimization.
+
+However, the analysis reveals specific limitations. First, in the ``Arrays of Arrays'' structure, TOON fails to reduce overhead and actually increase byte usage compared to JSON. Additionally, it is important to note that TOON becomes less efficient when utilizing elements that imply an increasing depth $d$, due to the cumulative cost of indentation.
+
+Since UTF-8 byte length serves as the base unit for tokenization, the reduction in $L_{\text{toon}}$ directly correlates to a decrease in token count. Therefore, excluding these specific edge cases, TOON provides an objective improvement in the economic efficiency of AI systems by lowering inference and serialization costs.
+
+\begin{thebibliography}{9}
+
+\bibitem{rfc8259}
+Bray, T. (Ed.). (2017). 
+\textit{The JavaScript Object Notation (JSON) data interchange format (RFC 8259)}. 
+Internet Engineering Task Force. \url{https://doi.org/10.17487/RFC8259}
+
+\bibitem{ecma404}
+Ecma International. (2017). 
+\textit{The JSON data interchange syntax (Standard No. ECMA-404, 2nd ed.)}. 
+\url{https://www.ecma-international.org/publications-and-standards/standards/ecma-404/}
+
+\bibitem{toonformat}
+TOON Format. (n.d.). 
+\textit{Syntax cheatsheet}. 
+\url{https://toonformat.dev/reference/syntax-cheatsheet}
+
+\bibitem{bpe2016}
+Sennrich, R., Haddow, B., \& Birch, A. (2016).
+\textit{Neural Machine Translation of Rare Words with Subword Units}.
+Association for Computational Linguistics. \url{https://doi.org/10.18653/v1/P16-1162}
+
+\bibitem{rfc3629}
+Yergeau, F. (2003).
+\textit{UTF-8, a transformation format of ISO 10646 (RFC 3629)}.
+Internet Engineering Task Force. \url{https://doi.org/10.17487/RFC3629}
+
+\bibitem{yamlspec}
+Ben-Kiki, O., Evans, C., \& döt Net, I. (2009).
+\textit{YAML Ain’t Markup Language (YAML™) Version 1.2}.
+\url{https://yaml.org/spec/1.2/spec.html}
+
+\end{thebibliography}
+
+\clearpage     
+\onecolumn    
+
+\section{Appendix: Empirical Validation}
+
+\noindent\textbf{Objects}
+
+\noindent
+\begin{minipage}{0.48\linewidth}
+    \centering \textbf{JSON}
+\end{minipage}%
+\hfill
+\begin{minipage}{0.48\linewidth}
+    \centering \textbf{TOON}
+\end{minipage}
+
+\begin{tcbraster}[raster columns=2, raster equal height, raster column skip=1em]
+    \begin{tcblisting}{mycodebox}
+{
+  "id": 1,
+  "name": "Ada"
+}
+    \end{tcblisting}
+    \begin{tcblisting}{mycodebox}
+id: 1
+name: Ada
+    \end{tcblisting}
+\end{tcbraster}
+
+\noindent
+\begin{minipage}{0.48\linewidth}
+    \textbf{Bytes:} 21
+\end{minipage}%
+\hfill
+\begin{minipage}{0.48\linewidth}
+    \textbf{Bytes:} 15
+\end{minipage}
+
+\[
+\Delta_{obj} = 2 + \underbrace{n}_{2} + \underbrace{\sum_{i=1}^{n}(L_{\text{json}}(v_i))}_{6} - \underbrace{\sum_{i=1}^{n}(L_{\text{toon}}(v_i))}_{4} = 6
+\]
+\vspace{1em}
+
+\noindent\textbf{Nested Objects}
+
+\noindent
+\begin{minipage}{0.48\linewidth} \centering \textbf{JSON} \end{minipage}%
+\hfill
+\begin{minipage}{0.48\linewidth} \centering \textbf{TOON} \end{minipage}
+
+\begin{tcbraster}[raster columns=2, raster equal height, raster column skip=1em]
+    \begin{tcblisting}{mycodebox}
+{
+  "user": {
+    "id": 1,
+    "name": "Ada"
+  }
+}
+    \end{tcblisting}
+    \begin{tcblisting}{mycodebox}
+user:
+  id: 1
+  name: Ada
+    \end{tcblisting}
+\end{tcbraster}
+
+\noindent
+\begin{minipage}{0.48\linewidth} \textbf{Bytes:} 30 \end{minipage}%
+\hfill
+\begin{minipage}{0.48\linewidth} \textbf{Bytes:} 25 \end{minipage}
+
+\begin{equation*}
+    \resizebox{\linewidth}{!}{$ 
+    \Delta_{obj} =L_{json}(\mathcal{O}) = \underbrace{2}_{\text{\{\}}} + \sum_{i=1}^{n} (L_{str}(k_i) + \underbrace{1}_{:} + L_{json}(v_i)) + \underbrace{(n - 1)}_{\text{,}} - (L_{toon}(\mathcal{O}, d) = -n(e(\mathcal{O})-1) + \sum_{i=1}^{n}(2d + L_{str}(k_i) +1+ 2e(v_i)+ L_{toon}(v_i))) = 5
+    $}
+\end{equation*}
+\vspace{1em}
+
+\noindent\textbf{Primitive Arrays}
+
+\noindent
+\begin{minipage}{0.48\linewidth} \centering \textbf{JSON} \end{minipage}%
+\hfill
+\begin{minipage}{0.48\linewidth} \centering \textbf{TOON} \end{minipage}
+
+\begin{tcbraster}[raster columns=2, raster equal height, raster column skip=1em]
+    \begin{tcblisting}{mycodebox}
+{
+  "tags": ["foo", "bar", "baz"]
+}
+    \end{tcblisting}
+    \begin{tcblisting}{mycodebox}
+tags[3]: foo, bar, baz
+    \end{tcblisting}
+\end{tcbraster}
+
+\noindent
+\begin{minipage}{0.48\linewidth} \textbf{Bytes:} 28 \end{minipage}%
+\hfill
+\begin{minipage}{0.48\linewidth} \textbf{Bytes:} 20 \end{minipage}
+
+\[
+\Delta_{arr} = 3 - \underbrace{L_{\text{num}}(n)}_{1} + \underbrace{\sum_{i=1}^{n}(L_{\text{json}}(v_i))}_{15} - \underbrace{\sum_{i=1}^{n}(L_{\text{toon}}(v_i))}_{9} = 8
+\]
+\vspace{1em}
+
+\clearpage
+
+\noindent\textbf{Arrays of Arrays}
+
+\noindent
+\begin{minipage}{0.48\linewidth} \centering \textbf{JSON} \end{minipage}%
+\hfill
+\begin{minipage}{0.48\linewidth} \centering \textbf{TOON} \end{minipage}
+
+\begin{tcbraster}[raster columns=2, raster equal height, raster column skip=1em]
+    \begin{tcblisting}{mycodebox}
+{
+  "pairs": [[1, 2], [3, 4]]
+}
+    \end{tcblisting}
+    \begin{tcblisting}{mycodebox}
+pairs[2]:
+- [2]: 1,2
+- [2]: 3,4
+    \end{tcblisting}
+\end{tcbraster}
+
+\noindent
+\begin{minipage}{0.48\linewidth} \textbf{Bytes:} 23 \end{minipage}%
+\hfill
+\begin{minipage}{0.48\linewidth} \textbf{Bytes:} 35 \end{minipage}
+
+\begin{equation*}
+\begin{split}
+\Delta_{arrarr} &= 2 - \underbrace{6n}_{12} - \underbrace{\sum_{i=1}^{n}\sum_{j=1}^{m}(L_{\text{num}}(m))}_{2}
+\quad + \underbrace{\sum_{i=1}^{n}\sum_{j=1}^{m}(L_{\text{json}}(v_{ij}))}_{4} - \underbrace{\sum_{i=1}^{n}\sum_{j=1}^{m}(L_{\text{toon}}(v_{ij}))}_{4} = -12
+\end{split}
+\end{equation*}
+\vspace{1em}
+
+\noindent\textbf{Root Arrays}
+
+\noindent
+\begin{minipage}{0.48\linewidth} \centering \textbf{JSON} \end{minipage}%
+\hfill
+\begin{minipage}{0.48\linewidth} \centering \textbf{TOON} \end{minipage}
+
+\begin{tcbraster}[raster columns=2, raster equal height, raster column skip=1em]
+    \begin{tcblisting}{mycodebox}
+["x", "y", "z"]
+    \end{tcblisting}
+    \begin{tcblisting}{mycodebox}
+[3]: x, y, z
+    \end{tcblisting}
+\end{tcbraster}
+
+\noindent
+\begin{minipage}{0.48\linewidth} \textbf{Bytes:} 13 \end{minipage}%
+\hfill
+\begin{minipage}{0.48\linewidth} \textbf{Bytes:} 10 \end{minipage}
+
+\[
+\Delta_{root} = \underbrace{\sum_{i=1}^{n}(L_{\text{json}}(v_i))}_{9} - 2 - \underbrace{L_{\text{num}}(n)}_{1} - \underbrace{\sum_{i=1}^{n}(L_{\text{toon}}(v_i))}_{3} = 3
+\]
+\vspace{1em}
+
+\noindent\textbf{Tabular Arrays}
+
+\noindent
+\begin{minipage}{0.48\linewidth} \centering \textbf{JSON} \end{minipage}%
+\hfill
+\begin{minipage}{0.48\linewidth} \centering \textbf{TOON} \end{minipage}
+
+\begin{tcbraster}[raster columns=2, raster equal height, raster column skip=1em]
+    \begin{tcblisting}{mycodebox}
+{
+  "items": [
+    {"id": 1, "qty": 5},
+    {"id": 2, "qty": 3}
+  ]
+}
+    \end{tcblisting}
+    \begin{tcblisting}{mycodebox}
+items[2]{id, qty}:
+1,5
+2,3
+    \end{tcblisting}
+\end{tcbraster}
+
+\noindent
+\begin{minipage}{0.48\linewidth} \textbf{Bytes:} 45 \end{minipage}%
+\hfill
+\begin{minipage}{0.48\linewidth} \textbf{Bytes:} 29 \end{minipage}
+
+\begin{equation*}
+\Delta_{tab} = 2 + \underbrace{nm}_{4} - \underbrace{n}_{2} + \underbrace{\Sigma L_{\text{json}}}_{22}
+ - \underbrace{L_{\text{num}}(n)}_{1} - \underbrace{\Sigma L_{\text{toon}}(k)}_{5} - \underbrace{\Sigma L_{\text{toon}}(v)}_{4} = 16
+\end{equation*}
+
+\noindent\textbf{Strings That Look Like Literals}
+
+\noindent
+\begin{minipage}{0.48\linewidth} \centering \textbf{JSON} \end{minipage}%
+\hfill
+\begin{minipage}{0.48\linewidth} \centering \textbf{TOON} \end{minipage}
+
+\begin{tcbraster}[raster columns=2, raster equal height, raster column skip=1em]
+    \begin{tcblisting}{mycodebox}
+{
+  "version": "123",
+  "enabled": "true"
+}
+    \end{tcblisting}
+    \begin{tcblisting}{mycodebox}
+version: "123"
+enabled: "true"
+    \end{tcblisting}
+\end{tcbraster}
+
+\noindent
+\begin{minipage}{0.48\linewidth} \textbf{Bytes:} 34 \end{minipage}%
+\hfill
+\begin{minipage}{0.48\linewidth} \textbf{Bytes:} 30 \end{minipage}
+
+\[
+\Delta_{str} = 2 + \underbrace{n}_{2} = 4
+\]
+
+\end{document}

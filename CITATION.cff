@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: If you use this work, please cite it as below.
+title: "TOON vs. JSON: A Mathematical Evaluation of Byte Efficiency in Structured Data"
+authors:
+  - family-names: Lafalce
+    given-names: Mateo
+    affiliation: UTN-FRLP
+    email: mateo.lafalce@alu.frlp.utn.edu.ar
+date-released: 2025-11-24
+doi: 10.13140/RG.2.2.35929.58726
+url: https://www.researchgate.net/publication/397903673_TOON_vs_JSON_A_Mathematical_Evaluation_of_Byte_Efficiency_in_Structured_Data
+repository-code: https://github.com/mateolafalce/toon-vs-json-paper
+license: CC-BY-4.0
+keywords:
+  - TOON
+  - JSON
+  - serialization
+  - tokenization
+  - large language models
+  - byte efficiency
+abstract: >-
+  Large Language Models (LLMs) increasingly rely on structured data for
+  inference and function calling; however, standard formats like JSON
+  introduce significant verbosity that inflates token usage and inference
+  costs. This paper analyzes Token-Oriented Object Notation (TOON), a
+  serialization format designed as a lossless, drop-in alternative to the
+  JSON data model, optimized specifically to minimize tokenization overhead.
+preferred-citation:
+  type: article
+  title: "TOON vs. JSON: A Mathematical Evaluation of Byte Efficiency in Structured Data"
+  authors:
+    - family-names: Lafalce
+      given-names: Mateo
+  year: 2025
+  month: 11
+  doi: 10.13140/RG.2.2.35929.58726
+  url: https://doi.org/10.13140/RG.2.2.35929.58726

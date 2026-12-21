@@ -1,0 +1,34 @@
+{
+  "title": "TOON vs. JSON: A Mathematical Evaluation of Byte Efficiency in Structured Data",
+  "description": "Large Language Models (LLMs) increasingly rely on structured data for inference and function calling; however, standard formats like JSON introduce significant verbosity that inflates token usage and inference costs. This paper analyzes Token-Oriented Object Notation (TOON), a serialization format designed as a lossless, drop-in alternative to the JSON data model, optimized specifically to minimize tokenization overhead. We present a formal mathematical comparison between TOON and JSON to evaluate whether TOON achieves quantifiable efficiency gains by eliminating structural redundancy. The findings demonstrate that TOON objectively reduces the byte-size of structured data, thereby decreasing the token count processed by LLMs and improving the economic efficiency of AI systems, with the exception of the 'array of arrays' structure.",
+  "creators": [
+    {
+      "name": "Lafalce, Mateo",
+      "affiliation": "UTN-FRLP"
+    }
+  ],
+  "keywords": [
+    "TOON",
+    "JSON",
+    "serialization",
+    "tokenization",
+    "large language models",
+    "byte efficiency"
+  ],
+  "license": "CC-BY-4.0",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "access_right": "open",
+  "related_identifiers": [
+    {
+      "identifier": "10.13140/RG.2.2.35929.58726",
+      "relation": "isIdenticalTo",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "https://www.researchgate.net/publication/397903673_TOON_vs_JSON_A_Mathematical_Evaluation_of_Byte_Efficiency_in_Structured_Data",
+      "relation": "isIdenticalTo",
+      "scheme": "url"
+    }
+  ]
+}
