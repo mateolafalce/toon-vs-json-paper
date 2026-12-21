@@ -27,9 +27,9 @@
 
   <link rel="canonical" href="https://mateolafalce.github.io/toon-vs-json-paper/">
   <link rel="alternate" type="application/pdf" href="toon-vs-json.pdf">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@700&family=Spectral:ital,wght@0,400;0,500;1,400&family=Libre+Franklin:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="font.css">
+  <link rel="stylesheet" href="menu.css">
+  <link rel="stylesheet" href="button.css">
   <link rel="stylesheet" href="paper.css">
   <script type="application/ld+json">
   {
@@ -57,60 +57,182 @@
   </script>
 </head>
 <body>
-  <header class="mast">
-    <div class="container">
-      <span></span>
-      <a class="wordmark" href="./">TOON vs. JSON</a>
-      <nav aria-label="Paper">
-        <a href="toon-vs-json.pdf">PDF</a>
-        <a href="https://www.researchgate.net/publication/397903673_TOON_vs_JSON_A_Mathematical_Evaluation_of_Byte_Efficiency_in_Structured_Data">ResearchGate</a>
-        <a href="https://github.com/mateolafalce/toon-vs-json-paper">GitHub</a>
-        <a href="https://scholar.google.com/citations?user=0BijSh4AAAAJ">Google Scholar</a>
-      </nav>
+  <a class="skip" href="#abstract">Skip to abstract</a>
+
+  <header class="ts-catalogue" id="top">
+    <nav class="menu" data-ts-menu="Menu" aria-label="Paper">
+      <a rel="home" href="./">TOON vs. JSON</a>
+      <a href="#counts">Counts</a>
+      <a href="#cite">Cite</a>
+      <a href="#records">Records</a>
+      <a href="toon-vs-json.pdf" data-ts-keep>PDF</a>
+    </nav>
+    <h1 class="title citation_title">TOON vs. JSON: A Mathematical Evaluation of Byte Efficiency in Structured Data</h1>
+    <p class="context">Mateo Lafalce, UTN-FRLP, 24 November 2025. DOI <a href="https://doi.org/10.13140/RG.2.2.35929.58726">10.13140/RG.2.2.35929.58726</a>. Tabular arrays drop from 45 bytes in JSON to 29 in TOON.</p>
+    <p class="action"><a class="ts-button" href="toon-vs-json.pdf">Download PDF</a></p>
+    <div class="work">
+      <figure class="pair pair-lead">
+        <figcaption>Tabular arrays, appendix example</figcaption>
+        <div class="pair-grid">
+          <div>
+            <p class="fmt">JSON · 45 bytes</p>
+            <pre>{
+  "items": [
+    {"id": 1, "qty": 5},
+    {"id": 2, "qty": 3}
+  ]
+}</pre>
+          </div>
+          <div>
+            <p class="fmt">TOON · 29 bytes</p>
+            <pre>items[2]{id, qty}:
+1,5
+2,3</pre>
+          </div>
+        </div>
+        <p class="delta-line">Δ = +16 bytes</p>
+      </figure>
     </div>
   </header>
 
-  <section class="hero">
-    <div class="container hero-grid">
-      <h1 class="citation_title">TOON vs. JSON: A Mathematical Evaluation of Byte Efficiency in Structured Data</h1>
-      <p class="byline citation_author"><span>Mateo Lafalce</span> <span>UTN-FRLP</span> <span>24 November 2025</span> <span>DOI <a href="https://doi.org/10.13140/RG.2.2.35929.58726">10.13140/RG.2.2.35929.58726</a></span></p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="toon-vs-json.pdf">Download PDF</a>
-        <a class="btn btn-secondary" href="https://github.com/mateolafalce/toon-vs-json-paper">Open the source</a>
-      </div>
-      <div class="hero-split">
-        <div>
-        <h2>Abstract</h2>
-        <p class="hero-abstract">Large Language Models (LLMs) increasingly rely on structured data for inference and function calling; however, standard formats like JSON introduce significant verbosity that inflates token usage and inference costs (Sennrich, 2016). This paper analyzes Token-Oriented Object Notation (TOON), a serialization format designed as a lossless, drop-in alternative to the JSON data model, optimized specifically to minimize tokenization overhead. We present a formal mathematical comparison between TOON and JSON to evaluate whether TOON achieves quantifiable efficiency gains by eliminating structural redundancy. The findings demonstrate that TOON objectively reduces the byte-size of structured data, thereby decreasing the token count processed by LLMs and improving the economic efficiency of AI systems, with the exception of the 'array of arrays' structure.</p>
-        </div>
-        <div>
-        <h2>Appendix byte counts</h2>
-        <table class="score">
-          <thead>
-            <tr><th>Structure</th><th class="num">JSON</th><th class="num">TOON</th><th class="num">Δ</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>Objects</td><td class="num">21</td><td class="num">15</td><td class="num">+6</td></tr>
-            <tr><td>Nested objects</td><td class="num">30</td><td class="num">25</td><td class="num">+5</td></tr>
-            <tr><td>Primitive arrays</td><td class="num">28</td><td class="num">20</td><td class="num">+8</td></tr>
-            <tr><td>Arrays of arrays</td><td class="num">23</td><td class="num">35</td><td class="num">−12</td></tr>
-            <tr><td>Root arrays</td><td class="num">13</td><td class="num">10</td><td class="num">+3</td></tr>
-            <tr><td>Tabular arrays</td><td class="num">45</td><td class="num">29</td><td class="num">+16</td></tr>
-            <tr><td>Strings that look like literals</td><td class="num">34</td><td class="num">30</td><td class="num">+4</td></tr>
-          </tbody>
-        </table>
-        </div>
-      </div>
-    </div>
-  </section>
+  <main>
+    <section class="band" id="abstract">
+      <h2>Abstract</h2>
+      <p class="abstract">Large Language Models (LLMs) increasingly rely on structured data for inference and function calling; however, standard formats like JSON introduce significant verbosity that inflates token usage and inference costs (Sennrich, 2016). This paper analyzes Token-Oriented Object Notation (TOON), a serialization format designed as a lossless, drop-in alternative to the JSON data model, optimized specifically to minimize tokenization overhead. We present a formal mathematical comparison between TOON and JSON to evaluate whether TOON achieves quantifiable efficiency gains by eliminating structural redundancy. The findings demonstrate that TOON objectively reduces the byte-size of structured data, thereby decreasing the token count processed by LLMs and improving the economic efficiency of AI systems, with the exception of the 'array of arrays' structure.</p>
+    </section>
 
-  <hr class="rule-double">
+    <section class="band split" id="delta">
+      <div>
+        <h2>The efficiency delta</h2>
+        <p class="formula">Δ = L<sub>json</sub>(Ω) − L<sub>toon</sub>(Ω)</p>
+        <p>The paper defines recursive byte-length functions and studies this difference.</p>
+        <p>If Δ is positive, TOON is smaller. UTF-8 byte length is the unit used for the comparison.</p>
+      </div>
+      <aside class="note">
+        <p>Counts use compact JSON and canonical TOON. The verification script in the repository reproduces the seven appendix totals.</p>
+      </aside>
+    </section>
 
-  <section class="section-s cite-block" id="cite">
-    <div class="container">
+    <section class="band" id="tabular">
+      <h2>Tabular arrays save 16 bytes</h2>
+      <p class="lead">Keys are written once. Each row then carries only values.</p>
+      <figure class="pair pair-wide">
+        <figcaption>Same items in JSON and TOON</figcaption>
+        <div class="pair-grid">
+          <div>
+            <p class="fmt">JSON · 45 bytes</p>
+            <pre>{
+  "items": [
+    {"id": 1, "qty": 5},
+    {"id": 2, "qty": 3}
+  ]
+}</pre>
+          </div>
+          <div>
+            <p class="fmt">TOON · 29 bytes</p>
+            <pre>items[2]{id, qty}:
+1,5
+2,3</pre>
+          </div>
+        </div>
+      </figure>
+      <p>For 1,000,000 objects of this shape, the paper reports a saving of 11,999,987 bytes, about 11.44 MB.</p>
+    </section>
+
+    <section class="band" id="counts">
+      <h2>Appendix byte counts</h2>
+      <p class="lead">Pick a structure to see the pair that produced the count.</p>
+
+      <figure class="bars" data-picture aria-labelledby="bars-title">
+        <figcaption id="bars-title">JSON and TOON byte counts on one scale, 0 to 45 bytes</figcaption>
+        <p class="finding"><b>+16</b> tabular arrays, the largest TOON saving in the appendix.</p>
+        <div class="bar-list" role="img" aria-label="Bar comparison of appendix byte counts. Tabular arrays: JSON 45, TOON 29. Arrays of arrays: JSON 23, TOON 35. Other structures: TOON is smaller.">
+          <div class="bar-row"><span>Objects</span><i class="j" style="--n:21"></i><i class="t" style="--n:15"></i><b>21 / 15</b></div>
+          <div class="bar-row"><span>Nested objects</span><i class="j" style="--n:30"></i><i class="t" style="--n:25"></i><b>30 / 25</b></div>
+          <div class="bar-row"><span>Primitive arrays</span><i class="j" style="--n:28"></i><i class="t" style="--n:20"></i><b>28 / 20</b></div>
+          <div class="bar-row loss"><span>Arrays of arrays</span><i class="j" style="--n:23"></i><i class="t" style="--n:35"></i><b>23 / 35</b></div>
+          <div class="bar-row"><span>Root arrays</span><i class="j" style="--n:13"></i><i class="t" style="--n:10"></i><b>13 / 10</b></div>
+          <div class="bar-row"><span>Tabular arrays</span><i class="j" style="--n:45"></i><i class="t" style="--n:29"></i><b>45 / 29</b></div>
+          <div class="bar-row"><span>Literal-like strings</span><i class="j" style="--n:34"></i><i class="t" style="--n:30"></i><b>34 / 30</b></div>
+        </div>
+        <p class="legend"><span class="j">JSON</span> <span class="t">TOON</span> · values printed as JSON / TOON</p>
+      </figure>
+
+      <div class="picker" id="picker">
+        <div class="keys" role="tablist" aria-label="Appendix structures">
+          <button type="button" role="tab" id="tab-objects" aria-controls="panel-example" aria-selected="true">Objects</button>
+          <button type="button" role="tab" id="tab-nested" aria-controls="panel-example" aria-selected="false">Nested objects</button>
+          <button type="button" role="tab" id="tab-arrays" aria-controls="panel-example" aria-selected="false">Primitive arrays</button>
+          <button type="button" role="tab" id="tab-arrarr" aria-controls="panel-example" aria-selected="false">Arrays of arrays</button>
+          <button type="button" role="tab" id="tab-root" aria-controls="panel-example" aria-selected="false">Root arrays</button>
+          <button type="button" role="tab" id="tab-tabular" aria-controls="panel-example" aria-selected="false">Tabular arrays</button>
+          <button type="button" role="tab" id="tab-strings" aria-controls="panel-example" aria-selected="false">Literal-like strings</button>
+        </div>
+        <div class="panel" role="tabpanel" id="panel-example" aria-labelledby="tab-objects">
+          <p class="panel-delta" id="panel-delta">Δ = +6</p>
+          <div class="pair-grid">
+            <div>
+              <p class="fmt" id="json-label">JSON · 21 bytes</p>
+              <pre id="json-src">{
+  "id": 1,
+  "name": "Ada"
+}</pre>
+            </div>
+            <div>
+              <p class="fmt" id="toon-label">TOON · 15 bytes</p>
+              <pre id="toon-src">id: 1
+name: Ada</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <table class="score">
+        <caption>Published appendix totals</caption>
+        <thead>
+          <tr><th>Structure</th><th class="num">JSON</th><th class="num">TOON</th><th class="num">Δ</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Objects</td><td class="num">21</td><td class="num">15</td><td class="num">+6</td></tr>
+          <tr><td>Nested objects</td><td class="num">30</td><td class="num">25</td><td class="num">+5</td></tr>
+          <tr><td>Primitive arrays</td><td class="num">28</td><td class="num">20</td><td class="num">+8</td></tr>
+          <tr><td>Arrays of arrays</td><td class="num">23</td><td class="num">35</td><td class="num">−12</td></tr>
+          <tr><td>Root arrays</td><td class="num">13</td><td class="num">10</td><td class="num">+3</td></tr>
+          <tr><td>Tabular arrays</td><td class="num">45</td><td class="num">29</td><td class="num">+16</td></tr>
+          <tr><td>Strings that look like literals</td><td class="num">34</td><td class="num">30</td><td class="num">+4</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="band split" id="exception">
+      <div>
+        <h2>Where JSON stays smaller</h2>
+        <p>Arrays of arrays cost 23 bytes in JSON and 35 in TOON. Nested depth also adds TOON indentation bytes at each extra level.</p>
+      </div>
+      <figure class="pair">
+        <figcaption>Arrays of arrays, appendix example</figcaption>
+        <div class="pair-grid">
+          <div>
+            <p class="fmt">JSON · 23 bytes</p>
+            <pre>{
+  "pairs": [[1, 2], [3, 4]]
+}</pre>
+          </div>
+          <div>
+            <p class="fmt">TOON · 35 bytes</p>
+            <pre>pairs[2]:
+- [2]: 1,2
+- [2]: 3,4</pre>
+          </div>
+        </div>
+        <p class="delta-line loss">Δ = −12 bytes</p>
+      </figure>
+    </section>
+
+    <section class="band" id="cite">
       <h2>How to cite</h2>
-      <pre>Lafalce, M. (2025). TOON vs. JSON: A Mathematical Evaluation of Byte Efficiency in Structured Data. ResearchGate. https://doi.org/10.13140/RG.2.2.35929.58726</pre>
-      <pre>@article{lafalce2025toonjson,
+      <pre class="cite">Lafalce, M. (2025). TOON vs. JSON: A Mathematical Evaluation of Byte Efficiency in Structured Data. ResearchGate. https://doi.org/10.13140/RG.2.2.35929.58726</pre>
+      <pre class="cite">@article{lafalce2025toonjson,
   author = {Lafalce, Mateo},
   title  = {{TOON} vs. {JSON}: A Mathematical Evaluation of Byte Efficiency in Structured Data},
   year   = {2025},
@@ -118,57 +240,41 @@
   doi    = {10.13140/RG.2.2.35929.58726},
   url    = {https://doi.org/10.13140/RG.2.2.35929.58726}
 }</pre>
-    </div>
-  </section>
-
-  <section class="section" id="records">
-    <div class="container">
-      <h2>Records</h2>
-      <ul class="index">
-        <li>
-          <span class="name">ResearchGate</span>
-          <a href="https://www.researchgate.net/publication/397903673_TOON_vs_JSON_A_Mathematical_Evaluation_of_Byte_Efficiency_in_Structured_Data">publication 397903673</a>
-        </li>
-        <li>
-          <span class="name">TOON documentation</span>
-          <a href="https://toonformat.dev/reference/efficiency-formalization">efficiency formalization</a>
-        </li>
-        <li>
-          <span class="name">Later citation</span>
-          <span>Kutschka and Geiger, <a href="https://arxiv.org/abs/2605.29676">arXiv:2605.29676</a></span>
-        </li>
-        <li>
-          <span class="name">Google Scholar</span>
-          <a href="https://scholar.google.com/citations?user=0BijSh4AAAAJ">Mateo Lafalce</a>
-        </li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="section-s" id="references">
-    <div class="container">
-      <h2>References</h2>
+      <h3>References</h3>
       <ol class="refs">
-        <li>Bray, T. (Ed.). (2017). The JavaScript Object Notation (JSON) data interchange format (RFC 8259). Internet Engineering Task Force. https://doi.org/10.17487/RFC8259</li>
-        <li>Ecma International. (2017). The JSON data interchange syntax (Standard No. ECMA-404, 2nd ed.). https://www.ecma-international.org/publications-and-standards/standards/ecma-404/</li>
-        <li>TOON Format. (n.d.). Syntax cheatsheet. https://toonformat.dev/reference/syntax-cheatsheet</li>
-        <li>Sennrich, R., Haddow, B., &amp; Birch, A. (2016). Neural Machine Translation of Rare Words with Subword Units. Association for Computational Linguistics. https://doi.org/10.18653/v1/P16-1162</li>
-        <li>Yergeau, F. (2003). UTF-8, a transformation format of ISO 10646 (RFC 3629). Internet Engineering Task Force. https://doi.org/10.17487/RFC3629</li>
-        <li>Ben-Kiki, O., Evans, C., &amp; döt Net, I. (2009). YAML Ain’t Markup Language (YAML™) Version 1.2. https://yaml.org/spec/1.2/spec.html</li>
+        <li>Bray, T. (Ed.). (2017). The JavaScript Object Notation (JSON) data interchange format (RFC 8259). Internet Engineering Task Force. <a href="https://doi.org/10.17487/RFC8259">https://doi.org/10.17487/RFC8259</a></li>
+        <li>Ecma International. (2017). The JSON data interchange syntax (Standard No. ECMA-404, 2nd ed.). <a href="https://www.ecma-international.org/publications-and-standards/standards/ecma-404/">https://www.ecma-international.org/publications-and-standards/standards/ecma-404/</a></li>
+        <li>TOON Format. (n.d.). Syntax cheatsheet. <a href="https://toonformat.dev/reference/syntax-cheatsheet">https://toonformat.dev/reference/syntax-cheatsheet</a></li>
+        <li>Sennrich, R., Haddow, B., &amp; Birch, A. (2016). Neural Machine Translation of Rare Words with Subword Units. Association for Computational Linguistics. <a href="https://doi.org/10.18653/v1/P16-1162">https://doi.org/10.18653/v1/P16-1162</a></li>
+        <li>Yergeau, F. (2003). UTF-8, a transformation format of ISO 10646 (RFC 3629). Internet Engineering Task Force. <a href="https://doi.org/10.17487/RFC3629">https://doi.org/10.17487/RFC3629</a></li>
+        <li>Ben-Kiki, O., Evans, C., &amp; döt Net, I. (2009). YAML Ain’t Markup Language (YAML™) Version 1.2. <a href="https://yaml.org/spec/1.2/spec.html">https://yaml.org/spec/1.2/spec.html</a></li>
       </ol>
-    </div>
-  </section>
+    </section>
 
-  <footer class="close">
-    <div class="container">
+    <section class="band" id="records">
+      <h2>Records</h2>
+      <ul class="records">
+        <li><a href="https://www.researchgate.net/publication/397903673_TOON_vs_JSON_A_Mathematical_Evaluation_of_Byte_Efficiency_in_Structured_Data">ResearchGate publication 397903673</a></li>
+        <li><a href="https://toonformat.dev/reference/efficiency-formalization">TOON documentation, efficiency formalization</a></li>
+        <li>Later citation: Kutschka and Geiger, <a href="https://arxiv.org/abs/2605.29676">arXiv:2605.29676</a></li>
+        <li><a href="https://scholar.google.com/citations?user=0BijSh4AAAAJ">Google Scholar, Mateo Lafalce</a></li>
+        <li><a href="https://github.com/mateolafalce/toon-vs-json-paper">Source and citation files on GitHub</a></li>
+      </ul>
+    </section>
+
+    <section class="band close" id="read">
       <h2>Read the paper</h2>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="toon-vs-json.pdf">Download PDF</a>
-        <a class="btn btn-secondary" href="https://www.researchgate.net/publication/397903673_TOON_vs_JSON_A_Mathematical_Evaluation_of_Byte_Efficiency_in_Structured_Data">ResearchGate</a>
-      </div>
-      <p class="signoff">Mateo Lafalce, 24 November 2025.</p>
-      <p>Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Source and citation files: <a href="https://github.com/mateolafalce/toon-vs-json-paper">github.com/mateolafalce/toon-vs-json-paper</a>.</p>
-    </div>
+      <p>The PDF holds the proofs, the seven appendix listings, and the million-object extrapolations.</p>
+      <p class="action"><a class="ts-button" href="toon-vs-json.pdf">Download PDF</a></p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Mateo Lafalce, 24 November 2025.</p>
+    <p>Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Figtree is licensed under the <a href="OFL.txt">SIL Open Font License</a>.</p>
   </footer>
+
+  <script src="menu.js" defer></script>
+  <script src="page.js" defer></script>
 </body>
 </html>

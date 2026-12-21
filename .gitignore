@@ -27,3 +27,6 @@ Thumbs.db
 # Hallmark render artifacts
 .hallmark/
 docs/.hallmark/
+
+# Taste Skill working files
+.taste-skill/
